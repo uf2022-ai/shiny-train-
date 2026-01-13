@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Твой Первый Маркетплейс</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        body {
+            font-family: sans-serif;
+            background-color: #1a1a1a;
+            color: white;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+        .product-card {
+            border: 2px solid #3390ec;
+            border-radius: 12px;
+            background: #242424;
+            padding: 15px;
+            margin-bottom: 15px;
+            text-align: left;
+        }
+        .product-card strong {
+            display: block;
+            font-size: 1.2em;
+            color: #3390ec;
+            margin-bottom: 5px;
+        }
+        button {
+            background-color: #3390ec;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        button:active {
+            transform: scale(0.98);
+        }
+        h1 { color: #3390ec; margin-bottom: 25px; }
+        #user-info { margin-bottom: 20px; font-size: 0.9em; opacity: 0.8; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Магазин "У Шефа"</h1>
+        <div id="user-info">Загрузка данных юзера...</div>
+
+        <div id="catalog">
+            <!-- Сюда JavaScript вставит карточки товаров -->
+        </div>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.ready();
+        tg.expand(); // Разворачиваем приложение на весь экран
+
+        // Выводим имя юзера
+        const info = document.getElementById('user-info');
+        if (tg.initDataUnsafe?.user) {
+            info.innerText = `Клиент: ${tg.initDataUnsafe.user.first_name}`;
+        } else {
+            info.innerText = "Клиент: Анонимный хмырь";
+        }
+
+        // Наш каталог товаров
+        const products = [
+            { id: 1, name: "Жареная рыба (опасная)", price: "50 руб." },
+            { id: 2, name: "Рецепт супа '7 залуп'", price: "1 000 руб." },
+            { id: 3, name: "Индульгенция от армии", price: "Не продается" },
+            { id: 4, name: "Крыса-повар Реми", price: "Договорная" }
+        ];
+
+        const catalog = document.getElementById('catalog');
+
+        // Генерируем карточки товаров
+        products.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'product-card';
+            card.innerHTML = `
+                <strong>${item.name}</strong>
+                <span>Цена: ${item.price}</span>
+                <button onclick="buyItem('${item.name}')">Добавить в корзину</button>
+            `;
+            catalog.appendChild(card);
+        });
+
+        // Функция "покупки"
+        function buyItem(name) {
+            tg.showAlert(`Ты выбрал: ${name}. \nНо платить ты всё равно не будешь, потому что у тебя нет бэкенда, нищеброд!`);
+            tg.HapticFeedback.notificationOccurred('success'); // Трясем телефон, если в Телеге
+        }
+
+        // Настраиваем главную кнопку внизу
+        tg.MainButton.setText("ОФОРМИТЬ ЗАКАЗ");
+        tg.MainButton.show();
+        tg.MainButton.onClick(() => {
+            tg.showConfirm("Перейти к оплате? (Спойлер: ничего не произойдет)");
+        });
+    </script>
+</body>
+</html>
